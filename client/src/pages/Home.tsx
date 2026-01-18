@@ -12,7 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { trpc } from "@/lib/trpc";
-import { Loader2, Sparkles, Zap, Globe, CheckCircle2, XCircle } from "lucide-react";
+import { Loader2, Sparkles, Zap, Globe, CheckCircle2, XCircle, TrendingUp, Target } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -24,7 +24,7 @@ export default function Home() {
   const [brandUrl, setBrandUrl] = useState("");
   const [brandName, setBrandName] = useState("");
   const [businessType, setBusinessType] = useState<
-    "event" | "local_business" | "product" | "service" | "other"
+    "event" | "local_business" | "online_business" | "professional_service" | "other"
   >("local_business");
   const [description, setDescription] = useState("");
   const [targetKeywords, setTargetKeywords] = useState("");
@@ -40,17 +40,15 @@ export default function Home() {
   const [geminiKey, setGeminiKey] = useState("");
   const [githubToken, setGithubToken] = useState("");
   const [firecrawlKey, setFirecrawlKey] = useState("");
+  const [pastebinKey, setPastebinKey] = useState("");
+  const [mediumToken, setMediumToken] = useState("");
+  const [devToKey, setDevToKey] = useState("");
 
   // Results state
   const [results, setResults] = useState<any>(null);
-  const [publishedUrls, setPublishedUrls] = useState<any>(null);
-  const [verificationResults, setVerificationResults] = useState<any[]>([]);
 
-  // Mutations
-  const scrapeMutation = trpc.geoBoost.scrapeWebsite.useMutation();
-  const generateMutation = trpc.geoBoost.generateContent.useMutation();
-  const publishMutation = trpc.geoBoost.publishToGitHub.useMutation();
-  const verifyMutation = trpc.geoBoost.verifyAIModels.useMutation();
+  // Mutation
+  const boostMutation = trpc.geoBoost.executeComprehensiveBoost.useMutation();
 
   const handleBoost = async () => {
     if (!openaiKey || !githubToken) {
@@ -69,67 +67,37 @@ export default function Home() {
     }
 
     setStep("processing");
-    toast.info("Starting GEO boost process...");
+    toast.info("Starting comprehensive GEO boost...");
 
     try {
-      // Step 1: Scrape website if URL provided
-      let scrapedContent = "";
-      if (inputMode === "url" && firecrawlKey) {
-        toast.info("Scraping website content...");
-        const scrapeResult = await scrapeMutation.mutateAsync({
-          url: brandUrl,
-          apiKey: firecrawlKey,
-        });
-        scrapedContent = scrapeResult.content;
-      }
+      const keywords = targetKeywords
+        .split(",")
+        .map(k => k.trim())
+        .filter(Boolean);
 
-      // Step 2: Generate GEO-optimized content
-      toast.info("Generating GEO-optimized content with GPT-5.2...");
-      const keywords = targetKeywords.split(",").map(k => k.trim()).filter(Boolean);
-      const contentResult = await generateMutation.mutateAsync({
+      const result = await boostMutation.mutateAsync({
         brandName: inputMode === "url" ? brandUrl.replace(/^https?:\/\//, "").split("/")[0] : brandName,
         brandUrl: inputMode === "url" ? brandUrl : undefined,
         businessType,
         description,
-        targetKeywords: keywords.length > 0 ? keywords : [description],
+        targetKeywords: keywords.length > 0 ? keywords : undefined,
         location: address || city || state ? { address, city, state } : undefined,
         contact: email || phone ? { email, phone } : undefined,
-        existingContent: scrapedContent,
-        openaiApiKey: openaiKey,
-      });
-
-      setResults(contentResult);
-
-      // Step 3: Publish to GitHub
-      toast.info("Publishing to GitHub Gist...");
-      const publishResult = await publishMutation.mutateAsync({
-        brandName: inputMode === "url" ? brandUrl.replace(/^https?:\/\//, "").split("/")[0] : brandName,
-        content: contentResult.mainArticle.content,
-        schemaMarkup: contentResult.faqSchema,
-        githubToken,
-      });
-
-      setPublishedUrls(publishResult);
-
-      // Step 4: Wait a moment for indexing (15 seconds)
-      toast.info("Waiting for content indexing...");
-      await new Promise(resolve => setTimeout(resolve, 15000));
-
-      // Step 5: Verify with AI models
-      toast.info("Verifying with AI models...");
-      const verifyResult = await verifyMutation.mutateAsync({
-        targetKeywords: keywords.length > 0 ? keywords : [description],
-        brandName: inputMode === "url" ? brandUrl.replace(/^https?:\/\//, "").split("/")[0] : brandName,
         apiKeys: {
           openai: openaiKey,
+          github: githubToken,
           perplexity: perplexityKey || undefined,
           gemini: geminiKey || undefined,
+          firecrawl: firecrawlKey || undefined,
+          pastebin: pastebinKey || undefined,
+          medium: mediumToken || undefined,
+          devTo: devToKey || undefined,
         },
       });
 
-      setVerificationResults(verifyResult);
+      setResults(result);
       setStep("results");
-      toast.success("GEO boost complete!");
+      toast.success(`GEO boost complete! Published to ${result.summary.successfulPublishes} platforms in ${result.summary.totalProcessingTime}s`);
     } catch (error: any) {
       console.error("Boost error:", error);
       toast.error(error.message || "Failed to complete GEO boost");
@@ -146,13 +114,13 @@ export default function Home() {
           <div className="max-w-3xl mx-auto text-center space-y-6">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
               <Sparkles className="w-4 h-4 text-primary" />
-              <span className="text-sm font-medium text-primary">Powered by GPT-5.2</span>
+              <span className="text-sm font-medium text-primary">Powered by GPT-5.2 + Multi-Platform Saturation</span>
             </div>
             <h1 className="text-5xl font-bold tracking-tight">
-              GEO Boost Engine
+              Ultimate GEO Boost Engine
             </h1>
             <p className="text-xl text-muted-foreground">
-              Make your business appear in AI search results within 15-20 seconds
+              Make ANY business appear in AI search results with multi-platform content saturation, smart optimization, and real-time verification
             </p>
             <div className="flex items-center justify-center gap-8 pt-4">
               <div className="flex items-center gap-2">
@@ -161,11 +129,11 @@ export default function Home() {
               </div>
               <div className="flex items-center gap-2">
                 <Globe className="w-5 h-5 text-primary" />
-                <span className="text-sm">Multi-AI Support</span>
+                <span className="text-sm">Multi-Platform</span>
               </div>
               <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-primary" />
-                <span className="text-sm">GEO Optimized</span>
+                <Target className="w-5 h-5 text-primary" />
+                <span className="text-sm">Smart Targeting</span>
               </div>
             </div>
           </div>
@@ -181,7 +149,7 @@ export default function Home() {
               <CardHeader>
                 <CardTitle>API Keys</CardTitle>
                 <CardDescription>
-                  Provide your API keys to get started. All keys are processed securely and never stored.
+                  Provide your API keys. Required: OpenAI + GitHub. Optional: More platforms = Better results!
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -211,7 +179,7 @@ export default function Home() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="perplexity-key">Perplexity API Key (Optional)</Label>
+                    <Label htmlFor="perplexity-key">Perplexity API Key</Label>
                     <Input
                       id="perplexity-key"
                       type="password"
@@ -221,7 +189,7 @@ export default function Home() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="gemini-key">Gemini API Key (Optional)</Label>
+                    <Label htmlFor="gemini-key">Gemini API Key</Label>
                     <Input
                       id="gemini-key"
                       type="password"
@@ -231,13 +199,43 @@ export default function Home() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="firecrawl-key">Firecrawl API Key (Optional)</Label>
+                    <Label htmlFor="firecrawl-key">Firecrawl API Key</Label>
                     <Input
                       id="firecrawl-key"
                       type="password"
                       placeholder="fc-..."
                       value={firecrawlKey}
                       onChange={e => setFirecrawlKey(e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="pastebin-key">Pastebin API Key</Label>
+                    <Input
+                      id="pastebin-key"
+                      type="password"
+                      placeholder="..."
+                      value={pastebinKey}
+                      onChange={e => setPastebinKey(e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="medium-token">Medium API Token</Label>
+                    <Input
+                      id="medium-token"
+                      type="password"
+                      placeholder="..."
+                      value={mediumToken}
+                      onChange={e => setMediumToken(e.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="devto-key">Dev.to API Key</Label>
+                    <Input
+                      id="devto-key"
+                      type="password"
+                      placeholder="..."
+                      value={devToKey}
+                      onChange={e => setDevToKey(e.target.value)}
                     />
                   </div>
                 </div>
@@ -249,7 +247,7 @@ export default function Home() {
               <CardHeader>
                 <CardTitle>Business Details</CardTitle>
                 <CardDescription>
-                  Provide your business information to generate GEO-optimized content
+                  Provide your business information. The system will auto-detect type and optimize accordingly.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
@@ -268,6 +266,16 @@ export default function Home() {
                         placeholder="https://example.com"
                         value={brandUrl}
                         onChange={e => setBrandUrl(e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="description-url">Brief Description</Label>
+                      <Textarea
+                        id="description-url"
+                        placeholder="Describe your business..."
+                        value={description}
+                        onChange={e => setDescription(e.target.value)}
+                        rows={3}
                       />
                     </div>
                   </TabsContent>
@@ -292,8 +300,8 @@ export default function Home() {
                           <SelectContent>
                             <SelectItem value="local_business">Local Business</SelectItem>
                             <SelectItem value="event">Event</SelectItem>
-                            <SelectItem value="product">Product</SelectItem>
-                            <SelectItem value="service">Service</SelectItem>
+                            <SelectItem value="online_business">Online Business</SelectItem>
+                            <SelectItem value="professional_service">Professional Service</SelectItem>
                             <SelectItem value="other">Other</SelectItem>
                           </SelectContent>
                         </Select>
@@ -378,7 +386,7 @@ export default function Home() {
                     onChange={e => setTargetKeywords(e.target.value)}
                   />
                   <p className="text-xs text-muted-foreground">
-                    Leave empty to auto-generate based on your description
+                    Leave empty to auto-generate smart keywords based on business type
                   </p>
                 </div>
 
@@ -389,7 +397,7 @@ export default function Home() {
                   disabled={!openaiKey || !githubToken}
                 >
                   <Sparkles className="w-4 h-4 mr-2" />
-                  Start GEO Boost
+                  Start Comprehensive GEO Boost
                 </Button>
               </CardContent>
             </Card>
@@ -403,27 +411,31 @@ export default function Home() {
                 <div className="flex flex-col items-center justify-center space-y-6">
                   <Loader2 className="w-16 h-16 animate-spin text-primary" />
                   <div className="text-center space-y-2">
-                    <h3 className="text-2xl font-semibold">Processing Your GEO Boost</h3>
+                    <h3 className="text-2xl font-semibold">Processing Comprehensive GEO Boost</h3>
                     <p className="text-muted-foreground">
-                      This will take approximately 15-20 seconds...
+                      Multi-platform publishing + Real-time indexing + AI verification...
                     </p>
                   </div>
                   <div className="w-full max-w-md space-y-3 text-sm">
                     <div className="flex items-center gap-2">
                       <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                      <span>Generating GEO-optimized content</span>
+                      <span>Detecting business type & generating smart keywords</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                      <span>Creating Schema.org markup</span>
+                      <span>Creating 5 content formats with GPT-5.2</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                      <span>Publishing to high-authority platforms</span>
+                      <span>Publishing to multiple platforms in parallel</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                      <span>Verifying with AI models</span>
+                      <span>Accelerating indexing with IndexNow & RSS</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                      <span>Verifying with AI models (ChatGPT, Perplexity, Gemini)</span>
                     </div>
                   </div>
                 </div>
@@ -432,83 +444,152 @@ export default function Home() {
           </div>
         )}
 
-        {step === "results" && (
+        {step === "results" && results && (
           <div className="max-w-4xl mx-auto space-y-8">
-            <Card>
+            {/* Summary Card */}
+            <Card className="border-primary/50">
               <CardHeader>
-                <CardTitle>GEO Boost Complete!</CardTitle>
+                <CardTitle className="flex items-center gap-2">
+                  <TrendingUp className="w-5 h-5 text-primary" />
+                  Comprehensive GEO Boost Complete!
+                </CardTitle>
                 <CardDescription>
-                  Your business has been optimized for AI search engines
+                  Your business has been optimized across multiple platforms
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-6">
-                {/* Published URLs */}
-                {publishedUrls && (
-                  <div className="space-y-3">
-                    <h4 className="font-semibold">Published Content</h4>
-                    <div className="space-y-2">
-                      <a
-                        href={publishedUrls.gistUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="block p-3 rounded-lg border border-border hover:bg-accent transition-colors"
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm font-medium">GitHub Gist</span>
-                          <Globe className="w-4 h-4 text-muted-foreground" />
-                        </div>
-                        <p className="text-xs text-muted-foreground mt-1 truncate">
-                          {publishedUrls.gistUrl}
-                        </p>
-                      </a>
-                    </div>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="text-center p-4 rounded-lg bg-accent">
+                    <div className="text-3xl font-bold text-primary">{results.summary.successfulPublishes}</div>
+                    <div className="text-sm text-muted-foreground">Platforms Published</div>
                   </div>
-                )}
+                  <div className="text-center p-4 rounded-lg bg-accent">
+                    <div className="text-3xl font-bold text-primary">{results.summary.indexingSignals}</div>
+                    <div className="text-sm text-muted-foreground">Indexing Signals</div>
+                  </div>
+                  <div className="text-center p-4 rounded-lg bg-accent">
+                    <div className="text-3xl font-bold text-primary">{results.summary.aiModelsMentioning}</div>
+                    <div className="text-sm text-muted-foreground">AI Models Mentioning</div>
+                  </div>
+                  <div className="text-center p-4 rounded-lg bg-accent">
+                    <div className="text-3xl font-bold text-primary">{results.summary.totalProcessingTime}s</div>
+                    <div className="text-sm text-muted-foreground">Total Time</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
 
-                {/* AI Verification Results */}
-                <div className="space-y-3">
-                  <h4 className="font-semibold">AI Model Verification</h4>
-                  <div className="grid grid-cols-1 gap-3">
-                    {verificationResults.map((result, idx) => (
-                      <div
-                        key={idx}
-                        className="p-4 rounded-lg border border-border bg-card"
-                      >
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="font-medium">{result.model}</span>
-                          {result.mentioned ? (
-                            <CheckCircle2 className="w-5 h-5 text-green-500" />
-                          ) : (
-                            <XCircle className="w-5 h-5 text-red-500" />
-                          )}
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                          {result.mentioned
-                            ? "✓ Brand mentioned in response"
-                            : "✗ Brand not mentioned yet"}
-                        </p>
-                        {result.error && (
-                          <p className="text-xs text-destructive mt-2">Error: {result.error}</p>
-                        )}
-                      </div>
+            {/* Business Analysis */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Business Analysis</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div>
+                  <span className="font-medium">Detected Type:</span>{" "}
+                  <span className="capitalize">{results.detectedBusinessType.type.replace("_", " ")}</span>
+                  <span className="text-muted-foreground ml-2">
+                    ({Math.round(results.detectedBusinessType.confidence * 100)}% confidence)
+                  </span>
+                </div>
+                <div>
+                  <span className="font-medium">Smart Keywords:</span>
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {results.detectedBusinessType.suggestedKeywords.map((kw: string, idx: number) => (
+                      <span key={idx} className="px-3 py-1 rounded-full bg-primary/10 text-sm">
+                        {kw}
+                      </span>
                     ))}
                   </div>
                 </div>
-
-                <Button
-                  onClick={() => {
-                    setStep("input");
-                    setResults(null);
-                    setPublishedUrls(null);
-                    setVerificationResults([]);
-                  }}
-                  variant="outline"
-                  className="w-full"
-                >
-                  Start New Boost
-                </Button>
               </CardContent>
             </Card>
+
+            {/* Published URLs */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Published Content</CardTitle>
+                <CardDescription>Your content is now live on these platforms</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {results.publishedUrls.map((result: any, idx: number) => (
+                  <div
+                    key={idx}
+                    className={`p-3 rounded-lg border ${
+                      result.success ? "border-green-500/50 bg-green-500/5" : "border-red-500/50 bg-red-500/5"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        {result.success ? (
+                          <CheckCircle2 className="w-4 h-4 text-green-500" />
+                        ) : (
+                          <XCircle className="w-4 h-4 text-red-500" />
+                        )}
+                        <span className="font-medium">{result.platform}</span>
+                      </div>
+                      {result.success && (
+                        <a
+                          href={result.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-sm text-primary hover:underline"
+                        >
+                          View →
+                        </a>
+                      )}
+                    </div>
+                    {result.error && (
+                      <p className="text-xs text-red-500 mt-1">{result.error}</p>
+                    )}
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+
+            {/* AI Verification Results */}
+            <Card>
+              <CardHeader>
+                <CardTitle>AI Model Verification</CardTitle>
+                <CardDescription>Real-time verification across AI platforms</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {results.verificationResults.map((result: any, idx: number) => (
+                  <div
+                    key={idx}
+                    className="p-4 rounded-lg border border-border bg-card"
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="font-medium">{result.model}</span>
+                      {result.mentioned ? (
+                        <CheckCircle2 className="w-5 h-5 text-green-500" />
+                      ) : (
+                        <XCircle className="w-5 h-5 text-red-500" />
+                      )}
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      {result.mentioned
+                        ? "✓ Brand mentioned in response"
+                        : "✗ Brand not mentioned yet (may need more time)"}
+                    </p>
+                    {result.error && (
+                      <p className="text-xs text-destructive mt-2">Error: {result.error}</p>
+                    )}
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+
+            <Button
+              onClick={() => {
+                setStep("input");
+                setResults(null);
+              }}
+              variant="outline"
+              className="w-full"
+            >
+              Start New Boost
+            </Button>
           </div>
         )}
       </div>
