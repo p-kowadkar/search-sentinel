@@ -86,3 +86,11 @@
 - [x] Add "Get API Key" links below each API key input field
 - [x] Update platform list with only operational platforms
 - [x] Test all API key links
+
+## Bug Fixes
+
+- [x] Debug "Failed to fetch" error when running boost
+- [x] Check server logs for root cause
+- [x] Fix API endpoint issues
+- [x] Fix timeout issues with GPT-5.2 reasoning model
+- [x] Test end-to-end boost functionality

@@ -142,8 +142,8 @@ Return ONLY valid JSON:
       {
         model: "gpt-5.2",
         temperature: 1,
-        max_completion_tokens: 8000,
-        reasoning_effort: "high",
+        max_completion_tokens: 4000,
+        reasoning_effort: "medium",
         messages: [
           {
             role: "system",
@@ -162,7 +162,7 @@ Return ONLY valid JSON:
           Authorization: `Bearer ${input.openaiApiKey}`,
           "Content-Type": "application/json",
         },
-        timeout: 90000,
+        timeout: 180000, // 3 minutes for reasoning models
       }
     );
 
