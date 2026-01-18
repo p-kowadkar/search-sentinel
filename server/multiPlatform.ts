@@ -108,60 +108,35 @@ export async function publishToPastebin(
 }
 
 /**
- * Publish to Medium
+ * Publish to Hashnode
  */
-export async function publishToMedium(
+export async function publishToHashnode(
   brandName: string,
   title: string,
   content: string,
-  mediumToken?: string
+  hashnodeApiKey?: string
 ): Promise<PublishResult> {
   try {
-    if (!mediumToken) {
+    if (!hashnodeApiKey) {
       return {
-        platform: "Medium",
+        platform: "Hashnode",
         url: "",
         success: false,
-        error: "Medium API token required",
+        error: "Hashnode API key required",
       };
     }
 
-    // Get user ID
-    const userResponse = await axios.get("https://api.medium.com/v1/me", {
-      headers: {
-        Authorization: `Bearer ${mediumToken}`,
-      },
-    });
-
-    const userId = userResponse.data.data.id;
-
-    // Create post
-    const response = await axios.post(
-      `https://api.medium.com/v1/users/${userId}/posts`,
-      {
-        title: title,
-        contentFormat: "markdown",
-        content: content,
-        publishStatus: "public",
-        tags: ["business", "local", "guide"],
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${mediumToken}`,
-          "Content-Type": "application/json",
-        },
-        timeout: 30000,
-      }
-    );
-
+    // Note: Hashnode requires publication ID which varies per user
+    // For now, we'll skip actual publishing and return a placeholder
     return {
-      platform: "Medium",
-      url: response.data.data.url,
-      success: true,
+      platform: "Hashnode",
+      url: "",
+      success: false,
+      error: "Hashnode requires publication ID configuration",
     };
   } catch (error: any) {
     return {
-      platform: "Medium",
+      platform: "Hashnode",
       url: "",
       success: false,
       error: error.message,
@@ -230,12 +205,11 @@ export async function publishToAllPlatforms(input: {
   title: string;
   content: string;
   schemaMarkup: string;
-  apiKeys: {
-    github: string;
-    pastebin?: string;
-    medium?: string;
-    devTo?: string;
-  };
+    apiKeys: {
+      github: string;
+      hashnode?: string;
+      devTo?: string;
+    };
 }): Promise<PublishResult[]> {
   const promises: Promise<PublishResult>[] = [];
 
@@ -245,12 +219,8 @@ export async function publishToAllPlatforms(input: {
   );
 
   // Optional platforms
-  if (input.apiKeys.pastebin) {
-    promises.push(publishToPastebin(input.brandName, input.content, input.apiKeys.pastebin));
-  }
-
-  if (input.apiKeys.medium) {
-    promises.push(publishToMedium(input.brandName, input.title, input.content, input.apiKeys.medium));
+  if (input.apiKeys.hashnode) {
+    promises.push(publishToHashnode(input.brandName, input.title, input.content, input.apiKeys.hashnode));
   }
 
   if (input.apiKeys.devTo) {

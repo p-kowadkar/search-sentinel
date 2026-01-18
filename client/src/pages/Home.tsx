@@ -40,8 +40,7 @@ export default function Home() {
   const [geminiKey, setGeminiKey] = useState("");
   const [githubToken, setGithubToken] = useState("");
   const [firecrawlKey, setFirecrawlKey] = useState("");
-  const [pastebinKey, setPastebinKey] = useState("");
-  const [mediumToken, setMediumToken] = useState("");
+  const [hashnodeKey, setHashnodeKey] = useState("");
   const [devToKey, setDevToKey] = useState("");
 
   // Results state
@@ -83,16 +82,15 @@ export default function Home() {
         targetKeywords: keywords.length > 0 ? keywords : undefined,
         location: address || city || state ? { address, city, state } : undefined,
         contact: email || phone ? { email, phone } : undefined,
-        apiKeys: {
-          openai: openaiKey,
-          github: githubToken,
-          perplexity: perplexityKey || undefined,
-          gemini: geminiKey || undefined,
-          firecrawl: firecrawlKey || undefined,
-          pastebin: pastebinKey || undefined,
-          medium: mediumToken || undefined,
-          devTo: devToKey || undefined,
-        },
+          apiKeys: {
+            openai: openaiKey,
+            github: githubToken,
+            perplexity: perplexityKey || undefined,
+            gemini: geminiKey || undefined,
+            firecrawl: firecrawlKey || undefined,
+            hashnode: hashnodeKey || undefined,
+            devTo: devToKey || undefined,
+          },
       });
 
       setResults(result);
@@ -165,6 +163,14 @@ export default function Home() {
                       value={openaiKey}
                       onChange={e => setOpenaiKey(e.target.value)}
                     />
+                    <a
+                      href="https://platform.openai.com/api-keys"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-primary hover:underline"
+                    >
+                      Get your OpenAI API key here →
+                    </a>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="github-token">
@@ -177,6 +183,14 @@ export default function Home() {
                       value={githubToken}
                       onChange={e => setGithubToken(e.target.value)}
                     />
+                    <a
+                      href="https://github.com/settings/tokens/new?description=GEO%20Boost%20Engine&scopes=gist"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-primary hover:underline"
+                    >
+                      Get your GitHub token here →
+                    </a>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="perplexity-key">Perplexity API Key</Label>
@@ -187,6 +201,14 @@ export default function Home() {
                       value={perplexityKey}
                       onChange={e => setPerplexityKey(e.target.value)}
                     />
+                    <a
+                      href="https://www.perplexity.ai/settings/api"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-primary hover:underline"
+                    >
+                      Get your Perplexity API key here →
+                    </a>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="gemini-key">Gemini API Key</Label>
@@ -197,6 +219,14 @@ export default function Home() {
                       value={geminiKey}
                       onChange={e => setGeminiKey(e.target.value)}
                     />
+                    <a
+                      href="https://aistudio.google.com/app/apikey"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-primary hover:underline"
+                    >
+                      Get your Gemini API key here →
+                    </a>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="firecrawl-key">Firecrawl API Key</Label>
@@ -207,26 +237,14 @@ export default function Home() {
                       value={firecrawlKey}
                       onChange={e => setFirecrawlKey(e.target.value)}
                     />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="pastebin-key">Pastebin API Key</Label>
-                    <Input
-                      id="pastebin-key"
-                      type="password"
-                      placeholder="..."
-                      value={pastebinKey}
-                      onChange={e => setPastebinKey(e.target.value)}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="medium-token">Medium API Token</Label>
-                    <Input
-                      id="medium-token"
-                      type="password"
-                      placeholder="..."
-                      value={mediumToken}
-                      onChange={e => setMediumToken(e.target.value)}
-                    />
+                    <a
+                      href="https://www.firecrawl.dev/app/api-keys"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-primary hover:underline"
+                    >
+                      Get your Firecrawl API key here →
+                    </a>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="devto-key">Dev.to API Key</Label>
@@ -237,6 +255,32 @@ export default function Home() {
                       value={devToKey}
                       onChange={e => setDevToKey(e.target.value)}
                     />
+                    <a
+                      href="https://dev.to/settings/extensions"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-primary hover:underline"
+                    >
+                      Get your Dev.to API key here →
+                    </a>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="hashnode-key">Hashnode API Key</Label>
+                    <Input
+                      id="hashnode-key"
+                      type="password"
+                      placeholder="..."
+                      value={hashnodeKey}
+                      onChange={e => setHashnodeKey(e.target.value)}
+                    />
+                    <a
+                      href="https://hashnode.com/settings/developer"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-primary hover:underline"
+                    >
+                      Get your Hashnode API key here →
+                    </a>
                   </div>
                 </div>
               </CardContent>

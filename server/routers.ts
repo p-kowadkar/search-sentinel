@@ -50,8 +50,7 @@ export const appRouter = router({
             perplexity: z.string().optional(),
             gemini: z.string().optional(),
             firecrawl: z.string().optional(),
-            pastebin: z.string().optional(),
-            medium: z.string().optional(),
+            hashnode: z.string().optional(),
             devTo: z.string().optional(),
           }),
         })

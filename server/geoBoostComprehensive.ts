@@ -22,16 +22,15 @@ export interface ComprehensiveBoostInput {
   };
 
   // API Keys
-  apiKeys: {
-    openai: string;
-    github: string;
-    perplexity?: string;
-    gemini?: string;
-    firecrawl?: string;
-    pastebin?: string;
-    medium?: string;
-    devTo?: string;
-  };
+    apiKeys: {
+      openai: string;
+      github: string;
+      perplexity?: string;
+      gemini?: string;
+      firecrawl?: string;
+      hashnode?: string;
+      devTo?: string;
+    };
 }
 
 export interface ComprehensiveBoostOutput {
@@ -132,8 +131,7 @@ export async function executeComprehensiveBoost(
       schemaMarkup: contentPackage.faqPage.schema,
       apiKeys: {
         github: input.apiKeys.github,
-        pastebin: input.apiKeys.pastebin,
-        medium: input.apiKeys.medium,
+        hashnode: input.apiKeys.hashnode,
         devTo: input.apiKeys.devTo,
       },
     });

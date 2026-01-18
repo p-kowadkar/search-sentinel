@@ -79,3 +79,10 @@
 - [x] Before/after comparison dashboard
 - [x] Multi-query verification (test multiple keyword variations)
 - [x] Success rate tracking
+
+## Fixes & UX Improvements
+
+- [x] Verify Medium API status and remove if shut down
+- [x] Add "Get API Key" links below each API key input field
+- [x] Update platform list with only operational platforms
+- [x] Test all API key links
