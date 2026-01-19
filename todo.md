@@ -94,3 +94,14 @@
 - [x] Fix API endpoint issues
 - [x] Fix timeout issues with GPT-5.2 reasoning model
 - [x] Test end-to-end boost functionality
+
+## Search Sentinel Integration
+
+- [x] Port Supabase edge functions to tRPC
+- [x] Add competitor analysis feature
+- [x] Add content gap detection
+- [x] Add LLM comparison (OpenAI, Google, Perplexity, X.AI)
+- [x] Add content guidelines generation
+- [ ] Integrate with existing GEO boost pipeline
+- [x] Create comprehensive documentation
+- [ ] Push to "dev" branch in search-sentinel repo
